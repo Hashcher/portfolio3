@@ -34,10 +34,11 @@ export default function Home() {
           }
         })
       },
-      {
-        root: container,
-        threshold: 0.4,
-      }
+      // On desktop the right column scrolls. On mobile the whole page does, and sections can be
+      // taller than the screen, so watch for whichever one crosses a band near the middle.
+      window.matchMedia('(min-width: 1024px)').matches
+        ? { root: container, threshold: 0.4 }
+        : { rootMargin: '-40% 0px -55% 0px' }
     )
 
     document.querySelectorAll('[data-section]').forEach((el) => {
@@ -54,7 +55,8 @@ export default function Home() {
       <canvas id="dot-bg"></canvas>
       <Script src="/js/index.js" strategy="afterInteractive" />
       <div className="content flex flex-col lg:flex-row gap-10 lg:gap-0 lg:flex-1 lg:min-h-0">
-        <div className="flex flex-col lg:h-full lg:justify-between">
+        {/* "contents" on mobile lets the tabs stay stuck for the whole page scroll */}
+        <div className="contents lg:flex lg:flex-col lg:h-full lg:justify-between">
           <div className="about_me flex flex-col ">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -86,7 +88,7 @@ export default function Home() {
           </div>
 
           {/* Nav tabs: sticky bar on mobile, normal sidebar on desktop */}
-          <div className="pagesection sticky top-0 z-20 lg:static flex flex-row lg:flex-col mt-10 gap-3 sm:gap-6 py-2 sm:py-3 lg:py-0 -mx-4 sm:-mx-6 px-4 sm:px-6 lg:mx-0 lg:px-0">
+          <div className="pagesection sticky -top-6 sm:-top-[45px] z-20 bg-[#080808] lg:bg-transparent lg:static flex flex-row lg:flex-col lg:mt-10 gap-3 sm:gap-6 py-2 sm:py-3 lg:py-0 -mx-4 sm:-mx-6 px-4 sm:px-6 lg:mx-0 lg:px-0">
             <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -168,7 +170,7 @@ export default function Home() {
         </div>
 
         <div className="lg:w-[60%] lg:h-full lg:overflow-y-auto lg:overflow-x-hidden hide-scrollbar" id="right_side">
-          <div className="grid lg:grid-cols-[10%_90%] w-full " id="about" data-section="about">
+          <div className="grid lg:grid-cols-[10%_90%] w-full scroll-mt-16 lg:scroll-mt-0" id="about" data-section="about">
             {/* about */}
             <div className="flex-[1] ">
               <div className="flex items-center gap-2 text-4xl">
@@ -206,7 +208,7 @@ export default function Home() {
                 <div className="flex-grow h-px bg-gray-300" />
               </div>
               {/* skills */}
-              <div className="grid grid-cols-3 gap-4 subtitle">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 subtitle">
                 <SkillRow skill="Python" level={5} color="bg-cyan-300" />
                 <SkillRow skill="Claude Code" level={5} color="bg-cyan-300" />
                 <SkillRow skill="MySQL" level={5} color="bg-cyan-300" />
@@ -230,7 +232,7 @@ export default function Home() {
           </div>
           </div>
           {/* Project Card */}
-          <div className="pt-5 mt-20 grid lg:grid-cols-[10%_90%] w-full" id="projects" data-section="projects">
+          <div className="pt-5 mt-20 grid lg:grid-cols-[10%_90%] w-full scroll-mt-16 lg:scroll-mt-0" id="projects" data-section="projects">
             <div className="">
               <div className="flex items-center gap-2 text-4xl">
                 <h2 className="text-xl name uppercase tracking-widest text-neutral-100 md:[writing-mode:sideways-lr] border-l-2 pl-4 md:pl-0 md:border-l-0 md:border-r-2">02. projects</h2>
@@ -283,7 +285,7 @@ export default function Home() {
         </div>
 
           {/* experience */}
-          <div className="pt-5 mt-15 grid lg:grid-cols-[10%_90%] w-full" id="experience" data-section="experience">
+          <div className="pt-5 mt-15 grid lg:grid-cols-[10%_90%] w-full scroll-mt-16 lg:scroll-mt-0" id="experience" data-section="experience">
             <div className="items-center gap-2 text-4xl">
               <h2 className="text-xl name uppercase tracking-widest text-neutral-100 md:[writing-mode:sideways-lr] border-l-2 pl-4 md:pl-0 md:border-l-0 md:border-r-2">03. experience</h2>
             </div>
@@ -338,7 +340,7 @@ export default function Home() {
 
           </div>
           {/* Contact */}
-          <div className=" mt-20 pb-20 grid lg:grid-cols-[10%_90%] w-full" id = "contact" data-section="contact">
+          <div className=" mt-20 pb-20 grid lg:grid-cols-[10%_90%] w-full scroll-mt-16 lg:scroll-mt-0" id = "contact" data-section="contact">
             <div className="flex items-center gap-2 text-4xl">
               <h2 className="text-xl name uppercase tracking-widest text-neutral-100 md:[writing-mode:sideways-lr] border-l-2 pl-4 md:pl-0 md:border-l-0 md:border-r-2">04. contact</h2>
             </div>
@@ -354,7 +356,6 @@ export default function Home() {
           </div>
 
           </div>
-        </div>
 
         {/* Mobile only: true footer, scroll down to reach it */}
         <div className="links flex lg:hidden flex-row mt-10 border-b border-white/20
@@ -380,6 +381,7 @@ export default function Home() {
             </a>
           </div>
           <div className="text-gray-500 ml-5">© 2026 Demetrius Elchinou Gobardja</div>
+        </div>
         </div>
       </div>
   );

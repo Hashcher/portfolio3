@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { comingFrom, formatDate, isOpen, rupiah } from "../../_lib/format";
 import { rememberSharedTrip, useLinkedTrip, useSavedTrips } from "../../_lib/share";
 import { useData } from "../../_lib/store";
@@ -92,8 +92,19 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function ItemCard({ item }: { item: Item }) {
+  const [showDetails, setShowDetails] = useState(false);
+
   return (
-    <li className="card flex min-w-0 flex-col overflow-hidden">
+    <li className="card relative flex min-w-0 flex-col overflow-hidden">
+      {/* Covers the whole card, so a tap anywhere on it opens the details. */}
+      <button
+        type="button"
+        onClick={() => setShowDetails(true)}
+        aria-label={`Show details of ${item.name}`}
+        aria-haspopup="dialog"
+        className="absolute inset-0 z-10 cursor-pointer"
+      />
+      {showDetails && <ItemDetails item={item} onClose={() => setShowDetails(false)} />}
       {item.photo.startsWith("data:image/") ? (
         // eslint-disable-next-line @next/next/no-img-element -- data URL from localStorage
         <img src={item.photo} alt={item.name} className="aspect-square w-full object-cover" />
@@ -123,5 +134,44 @@ function ItemCard({ item }: { item: Item }) {
         )}
       </div>
     </li>
+  );
+}
+
+function ItemDetails({ item, onClose }: { item: Item; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      // The content fills the dialog, so only a tap on the backdrop targets the dialog itself.
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      aria-label={item.name}
+      className="card m-auto max-h-[90dvh] w-[min(24rem,calc(100%-2rem))] overflow-y-auto backdrop:bg-black/50"
+      style={{ color: "var(--ink)" }}
+    >
+      {item.photo.startsWith("data:image/") && (
+        // eslint-disable-next-line @next/next/no-img-element -- data URL from localStorage
+        <img src={item.photo} alt={item.name} className="max-h-[50dvh] w-full object-contain" />
+      )}
+      <div className="flex flex-col gap-3 p-4">
+        <h2 className="break-words text-lg font-medium">{item.name}</h2>
+        <dl className="grid grid-cols-2 gap-3 text-sm">
+          <Fact label="Price" value={rupiah(item.price)} />
+          <Fact label="Jastip fee" value={rupiah(item.fee)} />
+          <Fact label="Total for one" value={rupiah(item.price + item.fee)} />
+          <Fact label="Weight" value={`${item.weightGrams.toLocaleString("id-ID")} g`} />
+          <Fact label="Max quantity" value={String(item.maxQty)} />
+          {item.sizes.length > 0 && <Fact label="Sizes" value={item.sizes.join(", ")} />}
+        </dl>
+        <button type="button" className="btn" onClick={() => ref.current?.close()}>
+          Close
+        </button>
+      </div>
+    </dialog>
   );
 }
