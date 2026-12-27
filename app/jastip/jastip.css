@@ -1,0 +1,53 @@
+.jastip {
+  --brand: #ee4d2d;
+  --brand-dark: #d73211;
+  --brand-light: #fff0ed;
+  --accent: #ffbf00;
+  --teal: #00bfa5;
+  --page: #f5f5f5;
+  --ink: #222222;
+  --muted: #757575;
+  --line: #e8e8e8;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+/* In a layer so Tailwind utilities can override these. */
+@layer components {
+  .jastip .card {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .jastip .btn,
+  .jastip .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 3px;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .jastip .btn { background: var(--brand); color: #fff; border: 1px solid var(--brand); }
+  .jastip .btn:hover { background: var(--brand-dark); }
+  .jastip .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .jastip .btn-outline { background: var(--brand-light); color: var(--brand); border: 1px solid var(--brand); }
+  .jastip .btn-outline:hover { background: #ffe4de; }
+  .jastip .field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--muted); }
+  .jastip .input {
+    border: 1px solid #d0d0d0;
+    border-radius: 3px;
+    padding: 0.55rem 0.7rem;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.9rem;
+    width: 100%;
+  }
+  .jastip .input:focus { outline: none; border-color: var(--brand); }
+  .jastip .price { color: var(--brand); font-weight: 500; }
+  .jastip .badge { display: inline-block; font-size: 0.7rem; padding: 0.1rem 0.35rem; border-radius: 2px; border: 1px solid var(--brand); color: var(--brand); }
+  .jastip .error { color: #c62828; font-size: 0.8rem; }
+}
