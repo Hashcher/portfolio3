@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { today } from "../../_lib/format";
+import { cityError } from "../../_lib/limits";
 import { newId, saveTrip, useData } from "../../_lib/store";
 
 const EMPTY_FORM = {
@@ -33,6 +34,11 @@ function validate(f: Form): Errors {
   else if (f.orderDeadline < today()) errors.orderDeadline = "Order deadline cannot be in the past.";
   else if (f.returnDate && f.orderDeadline > f.returnDate)
     errors.orderDeadline = "Order deadline cannot be after the return date.";
+
+  for (const key of ["fromCountry", "fromCity", "toCity"] as const) {
+    const tooLong = cityError(f[key]);
+    if (tooLong) errors[key] = tooLong;
+  }
 
   const kg = Number(f.kgLimit);
   if (!f.kgLimit.trim()) errors.kgLimit = "Enter your weight limit.";
