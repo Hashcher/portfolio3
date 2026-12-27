@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import ShareButtons from "../../_components/ShareButtons";
 import { comingFrom, formatDate, isOpen } from "../../_lib/format";
+import { useOrders } from "../../_lib/orders";
 import { saveItem, useData } from "../../_lib/store";
 import type { Item } from "../../_lib/types";
 import ItemCard from "./ItemCard";
@@ -18,6 +19,7 @@ export default function TripPage() {
 
 function TripView({ id }: { id: string }) {
   const data = useData();
+  const orderData = useOrders();
   // null = form closed, "new" = adding, otherwise the id of the item being edited
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -41,6 +43,7 @@ function TripView({ id }: { id: string }) {
   const editedItem = items.find((i) => i.id === editing);
   const hiddenCount = items.filter((i) => i.hidden).length;
   const open = isOpen(trip.orderDeadline);
+  const orderCount = orderData?.orders.filter((o) => o.tripId === trip.id).length ?? 0;
 
   function toggleHidden(item: Item) {
     setError("");
@@ -81,6 +84,10 @@ function TripView({ id }: { id: string }) {
         </dl>
         <ShareButtons trip={trip} items={items} />
       </section>
+
+      <Link href={`/jastip/trips/${trip.id}/orders`} className="btn-outline w-full">
+        Incoming orders ({orderCount})
+      </Link>
 
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold">

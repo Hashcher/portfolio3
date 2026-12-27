@@ -9,7 +9,7 @@ export interface SharedTrip {
 }
 
 const VERSION = 2;
-const MAX_LENGTH = 100_000; // characters of encoded data
+const MAX_LENGTH = 500_000; // characters of encoded data
 const MAX_ITEMS = 200;
 
 /** Path plus fragment for the customer page. Photos and hidden items are left out. */
@@ -24,7 +24,7 @@ function encode(trip: Trip, items: Item[]): string {
     [trip.id, trip.fromCity, trip.fromCountry, trip.toCity, trip.returnDate, trip.orderDeadline, trip.kgLimit],
     items
       .filter((i) => i.tripId === trip.id && !i.hidden)
-      .map((i) => [i.name, i.price, i.fee, i.weightGrams, i.sizes, i.maxQty]),
+      .map((i) => [i.name, i.price, i.fee, i.weightGrams, i.sizes, i.maxQty, i.id]),
   ];
   let binary = "";
   for (const byte of new TextEncoder().encode(JSON.stringify(payload))) binary += String.fromCharCode(byte);
@@ -54,11 +54,12 @@ function decode(data: string): SharedTrip | null {
     const items: Item[] = [];
     for (const [index, row] of list.entries()) {
       if (!Array.isArray(row)) return null;
-      const [name, price, fee, weightGrams, sizes, maxQty] = row;
+      const [name, price, fee, weightGrams, sizes, maxQty, itemId] = row;
       if (!isText(name) || !isAmount(price) || !isAmount(fee) || !isAmount(weightGrams) || !isAmount(maxQty)) return null;
       if (!Array.isArray(sizes) || sizes.length > 50 || !sizes.every(isText)) return null;
       items.push({
-        id: `${id}-${index}`,
+        // Links made before ids were included fall back to the position.
+        id: typeof itemId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(itemId) ? itemId : `${id}-${index}`,
         tripId: id,
         name,
         photo: "",

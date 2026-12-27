@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { newId, saveItem } from "../../_lib/store";
+import { canAddItem, LIMITS, parseSizes, validateItemInput } from "../../_lib/limits";
+import { newId, saveItem, useData } from "../../_lib/store";
 import type { Item } from "../../_lib/types";
 import { compressPhoto } from "./photo";
 
-type Field = "name" | "price" | "fee" | "weight" | "maxQty";
+type Field = "name" | "price" | "fee" | "weight" | "maxQty" | "sizes";
 type Errors = Partial<Record<Field, string>>;
 
 export default function ItemForm({
@@ -17,6 +18,7 @@ export default function ItemForm({
   item?: Item; // set when editing
   onDone: () => void;
 }) {
+  const itemCount = useData()?.items.filter((i) => i.tripId === tripId).length ?? 0;
   const [name, setName] = useState(item?.name ?? "");
   const [photo, setPhoto] = useState(item?.photo ?? "");
   const [price, setPrice] = useState(item ? String(item.price) : "");
@@ -58,20 +60,14 @@ export default function ItemForm({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (processing) return;
-    const priceN = Number(price);
-    const feeN = Number(fee);
-    const weightN = Number(weight);
-    const maxN = Number(maxQty);
-
-    const next: Errors = {};
-    if (!name.trim()) next.name = "Enter a name.";
-    if (!(Number.isFinite(priceN) && priceN > 0)) next.price = "Price must be more than 0.";
-    if (!(fee.trim() && Number.isFinite(feeN) && feeN >= 0)) next.fee = "Fee must be 0 or more.";
-    if (!(Number.isFinite(weightN) && weightN > 0)) next.weight = "Weight must be more than 0.";
-    if (!(Number.isInteger(maxN) && maxN >= 1)) next.maxQty = "Use a whole number, 1 or more.";
+    const next: Errors = validateItemInput({ name, price, fee, weight, sizes, maxQty });
     setErrors(next);
     setSaveError("");
     if (Object.keys(next).length) return;
+    if (!item && !canAddItem(itemCount)) {
+      setSaveError(`A trip can have at most ${LIMITS.itemsPerTrip} items.`);
+      return;
+    }
 
     try {
       saveItem({
@@ -79,11 +75,11 @@ export default function ItemForm({
         tripId,
         name: name.trim(),
         photo,
-        price: priceN,
-        fee: feeN,
-        weightGrams: weightN,
-        sizes: [...new Set(sizes.split(",").map((s) => s.trim()).filter(Boolean))],
-        maxQty: maxN,
+        price: Number(price),
+        fee: Number(fee),
+        weightGrams: Number(weight),
+        sizes: parseSizes(sizes),
+        maxQty: Number(maxQty),
         hidden: item?.hidden ?? false,
       });
     } catch {
@@ -176,6 +172,7 @@ export default function ItemForm({
           value={sizes}
           onChange={(e) => setSizes(e.target.value)}
         />
+        {errors.sizes && <span className="error">{errors.sizes}</span>}
       </label>
 
       {saveError && (
