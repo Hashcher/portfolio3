@@ -2,8 +2,8 @@
 
 export default function SkillRow({ skill, level, color = 'bg-gray-200' }) {
   return (
-    <div className="  flex flex-wrap items-center justify-between gap-2
-  w-full px-3 sm:px-4 py-3
+    <div className="  flex items-center justify-between
+  w-full px-4 py-3
   rounded-xl
   border border-gray-700
   bg-gray-900/40

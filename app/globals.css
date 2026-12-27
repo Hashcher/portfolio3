@@ -48,13 +48,6 @@ html, body {
 
     color: white;
 }
-/* Less padding on phones, so the section tabs fit on one line */
-@media (max-width: 639px) {
-  .hero .content {
-    padding: 24px;
-  }
-}
-
 /* basically split in half cuz of fel */
 .hero .content >div{
   flex: 1;
